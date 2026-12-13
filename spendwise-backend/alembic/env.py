@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from app.database import Base
-from app.database import DATABASE_URL
+from app.core.config import get_settings
 
 from app.users import models as user_models
 from app.finances import models as finance_models
@@ -18,10 +18,13 @@ from app.expenses import models as expense_models
 # access to the values within the .ini file in use.
 config = context.config
 
+settings = get_settings()
+
 config.set_main_option(
     "sqlalchemy.url",
-    DATABASE_URL,
+    settings.database_url.get_secret_value().replace("%", "%%"),
 )
+
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

@@ -10,8 +10,10 @@ from jwt import InvalidTokenError
 
 from app.database import get_db
 from app.users.models import User
+from app.core.config import get_settings
 
 
+settings = get_settings()
 security = HTTPBearer()
 password_hash = PasswordHash.recommended()
 
@@ -31,9 +33,9 @@ def verify_password(
     )
 
 
-SECRET_KEY = "temporary-secret-key"
+SECRET_KEY = settings.jwt_secret_key.get_secret_value()
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+ACCESS_TOKEN_EXPIRE_MINUTES = settings.access_token_expire_minutes
 
 def create_access_token(user_id: int) -> str:
     expire = datetime.now(timezone.utc) + timedelta(

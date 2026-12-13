@@ -23,6 +23,9 @@ from google.genai.errors import (
 import logging
 
 from google.genai import types
+from app.core.config import get_settings
+
+settings = get_settings()
 
 logger = logging.getLogger(__name__)
 
@@ -83,12 +86,10 @@ def generate_ai_response(
         question=question,
     )
 
-    print("AI PROMPT LENGTH:", len(user_prompt))
-    print("AI PROMPT PREVIEW:", user_prompt[:1000])
 
     try:
         response = client.models.generate_content(
-            model="gemini-3.6-flash",
+            model=settings.gemini_model,
             contents=user_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=SPENDWISE_SYSTEM_PROMPT,

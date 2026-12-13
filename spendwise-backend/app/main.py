@@ -16,17 +16,23 @@ from app.insights.router import router as insights_router
 from app.ai.router import router as ai_router
 from app.dashboard.router import router as dashboard_router
 from fastapi.middleware.cors import CORSMiddleware
+from app.core.config import get_settings
+from contextlib import asynccontextmanager
+
+settings = get_settings()
 
 
-
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    get_settings()
+    yield
+app = FastAPI(debug=settings.debug,
+            lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "https://spendwise-kappa-hazel.vercel.app",
-    ],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
