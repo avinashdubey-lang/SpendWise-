@@ -20,3 +20,9 @@ Thumbs.db
 
 # Archives
 *.zip
+
+# Testing and coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
