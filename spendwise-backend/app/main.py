@@ -18,6 +18,7 @@ from app.dashboard.router import router as dashboard_router
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from contextlib import asynccontextmanager
+from app.core.error_handlers import register_exception_handlers
 
 settings = get_settings()
 
@@ -29,6 +30,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(debug=settings.debug,
             lifespan=lifespan,
 )
+
+register_exception_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,

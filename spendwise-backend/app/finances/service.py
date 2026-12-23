@@ -3,6 +3,7 @@ from datetime import date
 
 from app.finances.models import MonthlyFinance
 from app.finances.schemas import MonthlyFinanceCreate
+from app.analysis.exceptions import MonthlyFinanceNotFoundError
 
 
 def set_monthly_finance(
@@ -41,14 +42,13 @@ def set_monthly_finance(
 
     return monthly_finance
 
-
 def get_current_month_finance(
     db: Session,
     user_id: int,
 ):
     today = date.today()
 
-    return (
+    finance = (
         db.query(MonthlyFinance)
         .filter(
             MonthlyFinance.user_id == user_id,
@@ -57,3 +57,8 @@ def get_current_month_finance(
         )
         .first()
     )
+
+    if finance is None:
+        raise MonthlyFinanceNotFoundError()
+
+    return finance

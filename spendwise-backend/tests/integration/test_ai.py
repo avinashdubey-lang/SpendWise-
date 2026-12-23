@@ -1,4 +1,5 @@
 import pytest
+import httpx
 
 from types import SimpleNamespace
 from google.genai.errors import ServerError, ClientError
@@ -81,10 +82,20 @@ def test_ai_request_construction(
             "Unable to process the AI request."
         ),
         (
-            TimeoutError("Request timed out"),
-            500,
-            "Unexpected AI service error."
-        )
+            TimeoutError("Timeout"),
+            504,
+            "AI service request timed out.",
+        ),
+        (
+            httpx.ReadTimeout("Provider timed out"),
+            504,
+            "AI service request timed out.",
+        ),
+        (
+            httpx.ConnectError("Provider connection failed"),
+            503,
+            "AI service is temporarily unavailable. Please try again later.",
+        ),
     ]
 )
 def test_ai_provider_failure(

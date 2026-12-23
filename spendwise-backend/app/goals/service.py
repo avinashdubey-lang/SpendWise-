@@ -9,6 +9,11 @@ from app.goals.schemas import (
     FinancialGoalUpdate,
     GoalAnalysisResponse
 )
+from app.core.exceptions import (
+    GoalNotFoundError,
+    FinancialGoalNotFoundError,
+    InvalidGoalPriorityError,
+)
 
 
 def create_goal(
@@ -69,7 +74,7 @@ def delete_goal(
     )
 
     if goal is None:
-        return False
+        raise GoalNotFoundError()
 
     deleted_priority = goal.priority_position
 
@@ -113,10 +118,10 @@ def reorder_goal(
     )
 
     if goal is None:
-        return None
+        raise InvalidGoalPriorityError()
 
-    if new_position > len(goals):
-        return None
+    if not 1 <= new_position <= len(goals):
+        raise InvalidGoalPriorityError()
 
     old_position = goal.priority_position
 
@@ -190,7 +195,7 @@ def update_goal(
     )
 
     if goal is None:
-        return None
+        raise FinancialGoalNotFoundError()
 
     if goal_data.name is not None:
         goal.name = goal_data.name

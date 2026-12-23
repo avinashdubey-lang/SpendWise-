@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.ai.schemas import AIContext
+import httpx
 
 from app.analysis.service import get_monthly_analysis
 from app.insights.service import get_monthly_insights
@@ -11,6 +12,12 @@ from app.ai.client import client
 from app.ai.prompts import (
     SPENDWISE_SYSTEM_PROMPT,
     build_user_prompt,
+)
+
+from app.core.exceptions import (
+    AIProviderError,
+    AIProviderUnavailableError,
+    AIProviderTimeoutError,
 )
 
 from fastapi import HTTPException, status
@@ -98,26 +105,14 @@ def generate_ai_response(
 
         return response.text
 
-    except ServerError as e:
-        logger.exception(e)
+    except ServerError as exc:
+        raise AIProviderUnavailableError() from exc
 
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="AI service is temporarily unavailable. Please try again later.",
-        )
+    except ClientError as exc:
+        raise AIProviderError() from exc
 
-    except ClientError as e:
-        logger.exception(e)
+    except (TimeoutError, httpx.TimeoutException) as exc:
+        raise AIProviderTimeoutError() from exc
 
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Unable to process the AI request.",
-        )
-
-    except Exception as e:
-        logger.exception(e)
-
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Unexpected AI service error.",
-        )
+    except httpx.ConnectError as exc:
+        raise AIProviderUnavailableError() from exc

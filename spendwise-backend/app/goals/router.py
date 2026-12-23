@@ -68,17 +68,11 @@ def remove_goal(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    deleted = delete_goal(
+    delete_goal(
         db=db,
         goal_id=goal_id,
         user_id=current_user.id,
     )
-
-    if not deleted:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Goal not found",
-        )
     
 
 @router.put(
@@ -91,20 +85,12 @@ def change_goal_priority(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    goal = reorder_goal(
+    return reorder_goal(
         db=db,
         goal_id=goal_id,
         new_position=reorder_data.new_position,
         user_id=current_user.id,
     )
-
-    if goal is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid goal or priority position",
-        )
-
-    return goal
 
 
 @router.get(
@@ -131,17 +117,9 @@ def update_financial_goal(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    goal = update_goal(
+    return update_goal(
         db=db,
         goal_id=goal_id,
         goal_data=goal_data,
         user_id=current_user.id,
     )
-
-    if goal is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Financial goal not found",
-        )
-
-    return goal

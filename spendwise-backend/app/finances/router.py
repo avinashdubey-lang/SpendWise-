@@ -1,7 +1,6 @@
 from fastapi import (
     APIRouter,
     Depends,
-    HTTPException,
 )
 from sqlalchemy.orm import Session
 
@@ -47,15 +46,7 @@ def get_current_finance(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    finance = get_current_month_finance(
+    return get_current_month_finance(
         db=db,
         user_id=current_user.id,
     )
-
-    if finance is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Monthly finance not found",
-        )
-
-    return finance

@@ -5,6 +5,7 @@ from app.expenses.models import Expense
 from app.expenses.schemas import ExpenseCreate
 from datetime import date
 from decimal import Decimal
+from app.core.exceptions import ExpenseNotFoundError
 
 
 def create_expense(
@@ -123,7 +124,7 @@ def delete_expense(
     )
 
     if expense is None:
-        return None
+        raise ExpenseNotFoundError()
 
     db.delete(expense)
     db.commit()

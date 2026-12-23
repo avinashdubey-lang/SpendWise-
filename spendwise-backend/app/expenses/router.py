@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from datetime import date
 
@@ -88,16 +88,8 @@ def remove_expense(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    expense = delete_expense(
-        db=db,
-        expense_id=expense_id,
-        user_id=current_user.id,
-    )
-
-    if expense is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Expense not found",
-        )
-
-    return None
+    delete_expense(
+    db=db,
+    expense_id=expense_id,
+    user_id=current_user.id,
+)

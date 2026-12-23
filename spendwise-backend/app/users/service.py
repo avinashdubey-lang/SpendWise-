@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from app.users.models import User
 from app.users.schemas import UserCreate
 from app.auth.security import hash_password
+from app.core.exceptions import DuplicateEmailError
+from sqlalchemy.exc import IntegrityError
 
 
 def create_user(db: Session, user_data: UserCreate):
@@ -13,7 +15,7 @@ def create_user(db: Session, user_data: UserCreate):
     )
 
     if existing_user:
-        return None
+        raise DuplicateEmailError()
 
     user = User(
         name=user_data.name,
@@ -22,7 +24,29 @@ def create_user(db: Session, user_data: UserCreate):
     )
 
     db.add(user)
-    db.commit()
+
+    try:
+        db.commit()
+
+    except IntegrityError as exc:
+        db.rollback()
+
+        sqlstate = getattr(exc.orig, "pgcode", None)
+
+        constraint_name = getattr(
+            getattr(exc.orig, "diag", None),
+            "constraint_name",
+            None,
+        )
+
+        if (
+            sqlstate == "23505"
+            and constraint_name == "users_email_key"
+        ):
+            raise DuplicateEmailError() from exc
+
+        raise
+
     db.refresh(user)
 
     return user

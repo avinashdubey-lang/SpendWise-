@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.auth.schemas import LoginRequest, TokenResponse
 from app.auth.service import authenticate_user
+from app.core.exceptions import InvalidCredentialsError
 
 
 router = APIRouter(
@@ -27,10 +28,7 @@ def login(
     )
 
     if access_token is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
-        )
+        raise InvalidCredentialsError()
 
     return {
         "access_token": access_token,

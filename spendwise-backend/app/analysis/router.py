@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -6,10 +6,6 @@ from app.users.models import User
 from app.auth.dependencies import get_current_user
 from app.analysis.schemas import MonthlyAnalysisResponse
 from app.analysis.service import get_monthly_analysis
-from app.analysis.exceptions import (
-    FutureMonthAnalysisError,
-    MonthlyFinanceNotFoundError,
-)
 
 
 router = APIRouter(
@@ -28,23 +24,9 @@ def monthly_analysis(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    try:
-        return get_monthly_analysis(
-            db=db,
-            user_id=current_user.id,
-            month=month,
-            year=year,
-        )
-
-    except FutureMonthAnalysisError:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Future month analysis is not available",
-        )
-
-    except MonthlyFinanceNotFoundError:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Monthly finance not found",
-        )
-    return analysis
+    return get_monthly_analysis(
+        db=db,
+        user_id=current_user.id,
+        month=month,
+        year=year,
+    )

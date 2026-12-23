@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.auth.security import get_current_user
+from app.auth.dependencies import get_current_user
 from app.dashboard.schemas import DashboardSummaryResponse
 from app.dashboard.schemas import (
     DashboardSummaryResponse,
