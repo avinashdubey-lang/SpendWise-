@@ -26,6 +26,14 @@ class Settings(BaseSettings):
     gemini_model: str = Field(..., min_length=1)
     cors_origins: list[str] = Field(..., min_length=1)
 
+    log_level: Literal[
+        "DEBUG",
+        "INFO",
+        "WARNING",
+        "ERROR",
+        "CRITICAL",
+    ] = "INFO"
+
 
 
     debug: bool = False

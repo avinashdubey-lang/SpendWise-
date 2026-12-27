@@ -5,15 +5,16 @@ from app.finances.models import MonthlyFinance
 from app.finances.schemas import MonthlyFinanceCreate
 from app.analysis.exceptions import MonthlyFinanceNotFoundError
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 def set_monthly_finance(
     db: Session,
     finance_data: MonthlyFinanceCreate,
     user_id: int,
 ):
-    print(
-        f"SAVING -> user_id={user_id}, month={finance_data.month}, year={finance_data.year}"
-    )
     monthly_finance = (
         db.query(MonthlyFinance)
         .filter(
@@ -39,6 +40,13 @@ def set_monthly_finance(
 
     db.commit()
     db.refresh(monthly_finance)
+
+    logger.info(
+        "Monthly finance saved",
+        extra={
+            "event": "monthly_finance_saved",
+        },
+    )
 
     return monthly_finance
 

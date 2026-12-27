@@ -19,8 +19,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from contextlib import asynccontextmanager
 from app.core.error_handlers import register_exception_handlers
+from app.core.logging import configure_logging
+
+from app.middleware.request_logging import (
+    RequestLoggingMiddleware,
+)
 
 settings = get_settings()
+
+configure_logging(settings)
 
 
 @asynccontextmanager
@@ -33,14 +40,6 @@ app = FastAPI(debug=settings.debug,
 
 register_exception_handlers(app)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 app.include_router(user_router)
 app.include_router(expense_router)
 app.include_router(auth_router)
@@ -50,3 +49,16 @@ app.include_router(analysis_router)
 app.include_router(insights_router)
 app.include_router(ai_router)
 app.include_router(dashboard_router)
+
+cors_application = CORSMiddleware(
+    app,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["X-Request-ID"],
+)
+
+application = RequestLoggingMiddleware(
+    cors_application
+)

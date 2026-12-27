@@ -11,7 +11,10 @@ from app.core.exceptions import DatabaseUnavailableError
 settings = get_settings()
 DATABASE_URL = settings.database_url.get_secret_value()
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(
+    DATABASE_URL,
+    hide_parameters=True,
+)
 
 SessionLocal = sessionmaker(bind=engine)
 

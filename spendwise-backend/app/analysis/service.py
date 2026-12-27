@@ -49,10 +49,6 @@ def get_monthly_analysis(
     year: int,
 ):
 
-    print(
-        f"user_id={user_id}, month={month}, year={year}"
-    )
-    
     today = date.today()
 
     requested_month = (year, month)

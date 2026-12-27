@@ -25,7 +25,11 @@ from app.analysis.exceptions import (
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.encoders import jsonable_encoder
+import logging
 
+from app.core.exceptions import InfrastructureError
+
+logger = logging.getLogger(__name__)
 
 ERROR_MAP = {
     ExpenseNotFoundError: (
@@ -116,6 +120,28 @@ async def handle_application_error(
         ),
     )
 
+    if status_code >= 500:
+        logger.error(
+            "Application operation failed",
+            extra={
+                "event": "application_error",
+                "error_code": code,
+                "error_type": type(exc).__name__,
+                "status_code": status_code,
+            },
+        )
+
+    else:
+        logger.debug(
+            "Application request rejected",
+            extra={
+                "event": "application_error",
+                "error_code": code,
+                "error_type": type(exc).__name__,
+                "status_code": status_code,
+            },
+        )
+
     return JSONResponse(
         status_code=status_code,
         content={
@@ -167,6 +193,16 @@ async def handle_unexpected_error(
     request: Request,
     exc: Exception,
 ):
+    logger.error(
+        "Unexpected application failure",
+        extra={
+            "event": "unexpected_error",
+            "error_code": "INTERNAL_SERVER_ERROR",
+            "error_type": type(exc).__name__,
+            "status_code": 500,
+        },
+    )
+
     return JSONResponse(
         status_code=500,
         content={
@@ -174,7 +210,6 @@ async def handle_unexpected_error(
             "code": "INTERNAL_SERVER_ERROR",
         },
     )
-
 
 def register_exception_handlers(app: FastAPI):
     app.add_exception_handler(

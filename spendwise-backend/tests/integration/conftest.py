@@ -70,7 +70,7 @@ def db_session(db_engine):
 @pytest.fixture(scope="function")
 def client(db_session):
     from fastapi.testclient import TestClient
-    from app.main import app
+    from app.main import app, application
     from app.database import get_db
 
     def override_get_db():
@@ -81,7 +81,7 @@ def client(db_session):
     app.dependency_overrides[get_db] = override_get_db
 
     try:
-        with TestClient(app) as test_client:
+        with TestClient(application) as test_client:
             yield test_client
 
     finally:

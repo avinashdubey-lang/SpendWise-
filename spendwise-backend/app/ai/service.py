@@ -20,7 +20,6 @@ from app.core.exceptions import (
     AIProviderTimeoutError,
 )
 
-from fastapi import HTTPException, status
 
 from google.genai.errors import (
     ServerError,
@@ -31,6 +30,7 @@ import logging
 
 from google.genai import types
 from app.core.config import get_settings
+from time import perf_counter
 
 settings = get_settings()
 
@@ -101,6 +101,19 @@ def generate_ai_response(
             config=types.GenerateContentConfig(
                 system_instruction=SPENDWISE_SYSTEM_PROMPT,
             ),
+        )
+
+        provider_start_time = perf_counter()
+
+        logger.info(
+            "AI provider call completed",
+            extra={
+                "event": "ai_provider_completed",
+                "duration_ms": round(
+                    (perf_counter() - provider_start_time) * 1000,
+                    2,
+                ),
+            },
         )
 
         return response.text
