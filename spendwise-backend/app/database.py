@@ -1,28 +1,39 @@
+from fastapi import Request
+
 from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-from app.core.config import get_settings
+
 from sqlalchemy.exc import (
     SQLAlchemyError,
     DBAPIError,
     TimeoutError as SQLAlchemyTimeoutError,
 )
 
+from app.core.config import Settings
 from app.core.exceptions import DatabaseUnavailableError
-settings = get_settings()
-DATABASE_URL = settings.database_url.get_secret_value()
 
-engine = create_engine(
-    DATABASE_URL,
-    hide_parameters=True,
-)
-
-SessionLocal = sessionmaker(bind=engine)
 
 Base = declarative_base()
 
 
-def get_db():
-    db = SessionLocal()
+def create_database_engine(settings: Settings) -> Engine:
+    return create_engine(
+        settings.database_url.get_secret_value(),
+        hide_parameters=True,
+        pool_pre_ping=True,
+    )
+
+
+def create_session_factory(engine: Engine):
+    return sessionmaker(bind=engine)
+
+
+def get_db(request: Request):
+
+    session_factory = request.app.state.session_factory
+
+    db = session_factory()
 
     try:
         yield db

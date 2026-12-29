@@ -3,15 +3,12 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 
-from app.core.config import get_settings
+from app.core.config import Settings
 
 
-settings = get_settings()
 password_hash = PasswordHash.recommended()
 
-SECRET_KEY = settings.jwt_secret_key.get_secret_value()
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = settings.access_token_expire_minutes
 
 
 def hash_password(password: str) -> str:
@@ -28,9 +25,13 @@ def verify_password(
     )
 
 
-def create_access_token(user_id: int) -> str:
+def create_access_token(
+    user_id: int,
+    settings: Settings,
+) -> str:
+
     expire = datetime.now(timezone.utc) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+        minutes=settings.access_token_expire_minutes
     )
 
     payload = {
@@ -40,6 +41,6 @@ def create_access_token(user_id: int) -> str:
 
     return jwt.encode(
         payload,
-        SECRET_KEY,
+        settings.jwt_secret_key.get_secret_value(),
         algorithm=ALGORITHM,
     )

@@ -14,22 +14,27 @@ from app.core.exceptions import DatabaseUnavailableError
 
 
 @pytest.fixture
-def db_dependency(monkeypatch):
+def db_dependency():
+
     session = Mock()
 
-    monkeypatch.setattr(
-        database,
-        "SessionLocal",
-        lambda: session,
+    request = SimpleNamespace(
+        app=SimpleNamespace(
+            state=SimpleNamespace(
+                session_factory=lambda: session
+            )
+        )
     )
 
-    dependency = database.get_db()
+    dependency = database.get_db(request)
 
     assert next(dependency) is session
 
-    yield dependency, session
+    try:
+        yield dependency, session
 
-    dependency.close()
+    finally:
+        dependency.close()
 
 
 def test_normal_session_cleanup(db_dependency):

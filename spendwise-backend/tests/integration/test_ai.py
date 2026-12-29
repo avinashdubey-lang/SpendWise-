@@ -33,7 +33,9 @@ def test_ai_request_construction(
     client, auth_headers,
     ai_chat_payload, mock_gemini
 ):
-    from app.ai.service import settings
+    from app.core.config import get_settings
+
+    settings = get_settings()
     from app.ai.prompts import SPENDWISE_SYSTEM_PROMPT
 
     mock_gemini.return_value = SimpleNamespace(

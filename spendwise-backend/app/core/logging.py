@@ -34,8 +34,19 @@ class ServerExceptionFilter(logging.Filter):
 
     def filter(self, record: logging.LogRecord) -> bool:
 
-        if record.exc_info:
-            exception_type = record.exc_info[0]
+        message = record.getMessage()
+
+        has_traceback = (
+            "Traceback (most recent call last):" in message
+        )
+
+        if record.exc_info or has_traceback:
+
+            exception_type = (
+                record.exc_info[0]
+                if record.exc_info
+                else None
+            )
 
             record.error_type = (
                 exception_type.__name__

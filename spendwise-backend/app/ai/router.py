@@ -20,6 +20,12 @@ from app.ai.service import (
     generate_ai_response,
 )
 
+from google import genai
+
+from app.ai.dependencies import get_ai_client
+from app.core.dependencies import get_app_settings
+from app.core.config import Settings
+
 
 router = APIRouter(
     prefix="/ai",
@@ -53,6 +59,8 @@ def chat_with_ai(
     chat_data: AIChatRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    ai_client: genai.Client = Depends(get_ai_client),
+    settings: Settings = Depends(get_app_settings),
 ):
     response = generate_ai_response(
         db=db,
@@ -60,6 +68,8 @@ def chat_with_ai(
         month=chat_data.month,
         year=chat_data.year,
         question=chat_data.question,
+        client=ai_client,
+        settings=settings,
     )
 
     return {"response": response}

@@ -18,7 +18,9 @@ def db_engine():
     if settings.app_env != "testing":
         pytest.fail("Unsafe application environment")
 
-    from app.database import engine, Base
+    from app.database import create_database_engine, Base
+
+    engine = create_database_engine(settings)
 
     try:
         with engine.connect() as connection:
@@ -67,26 +69,61 @@ def db_session(db_engine):
             finally:
                 connection.close()
 
-@pytest.fixture(scope="function")
-def client(db_session):
-    from fastapi.testclient import TestClient
-    from app.main import app, application
+@pytest.fixture
+def test_app(db_session, monkeypatch):
+
+    from unittest.mock import Mock
+
+    from app.factory import create_app
     from app.database import get_db
+
+    monkeypatch.setattr(
+        "app.core.lifespan.create_ai_client",
+        lambda settings: Mock(),
+    )
+
+    app = create_app(get_settings())
 
     def override_get_db():
         yield db_session
 
-    original_overrides = app.dependency_overrides.copy()
+    app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        yield app
+
+    finally:
+        app.dependency_overrides.clear()
+
+
+
+@pytest.fixture(scope="function")
+def client(db_session, monkeypatch):
+
+    from unittest.mock import Mock
+    from fastapi.testclient import TestClient
+
+    from app.factory import create_app, wrap_application
+    from app.database import get_db
+
+    monkeypatch.setattr(
+        "app.core.lifespan.create_ai_client",
+        lambda settings: Mock(),
+    )
+
+    app = create_app(get_settings())
+
+    def override_get_db():
+        yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
 
     try:
-        with TestClient(application) as test_client:
+        with TestClient(wrap_application(app)) as test_client:
             yield test_client
 
     finally:
         app.dependency_overrides.clear()
-        app.dependency_overrides.update(original_overrides)
 
 @pytest.fixture
 def user_payload():
@@ -205,19 +242,27 @@ def goal_payload():
     }
 
 @pytest.fixture
-def mock_gemini(monkeypatch):
+def mock_gemini(client):
+
     from unittest.mock import Mock
-    from app.ai import service
+    from app.ai.dependencies import get_ai_client
+
+    app = client.app.app.app
 
     mock_client = Mock()
 
-    monkeypatch.setattr(
-        service,
-        "client",
-        mock_client
+    app.dependency_overrides[get_ai_client] = (
+        lambda: mock_client
     )
 
-    return mock_client.models.generate_content
+    try:
+        yield mock_client.models.generate_content
+
+    finally:
+        app.dependency_overrides.pop(
+            get_ai_client,
+            None,
+        )
 
 @pytest.fixture
 def ai_chat_payload(

@@ -8,7 +8,7 @@ from app.insights.service import get_monthly_insights
 from app.goals.service import get_goal_analysis
 from app.expenses.service import get_recent_expenses
 
-from app.ai.client import client
+
 from app.ai.prompts import (
     SPENDWISE_SYSTEM_PROMPT,
     build_user_prompt,
@@ -29,10 +29,10 @@ from google.genai.errors import (
 import logging
 
 from google.genai import types
-from app.core.config import get_settings
 from time import perf_counter
 
-settings = get_settings()
+from google import genai
+from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
 
@@ -80,6 +80,8 @@ def generate_ai_response(
     month: int,
     year: int,
     question: str,
+    client: genai.Client,
+    settings: Settings,
 ):
     context = build_ai_context(
         db=db,
@@ -93,8 +95,8 @@ def generate_ai_response(
         question=question,
     )
 
-
     try:
+        provider_start_time = perf_counter()
         response = client.models.generate_content(
             model=settings.gemini_model,
             contents=user_prompt,
@@ -103,7 +105,6 @@ def generate_ai_response(
             ),
         )
 
-        provider_start_time = perf_counter()
 
         logger.info(
             "AI provider call completed",
