@@ -9,7 +9,7 @@ class FinancialGoalCreate(BaseModel):
     target_amount: Decimal = Field(gt=0)
     saved_amount: Decimal = Field(default=0, ge=0)
     deadline: date
-    reason: str
+    reason: str = ""
 
 
 class FinancialGoalUpdate(BaseModel):
